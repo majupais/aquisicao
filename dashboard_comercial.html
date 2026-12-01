@@ -219,6 +219,7 @@ const SHEET_ID  = '19Sb8OnFC4fdCvIFP0_eu7xxccS0o07_fQQRl-xSi4HM';
 //                 O dashboard tenta ler a meta da célula F3 da aba (linha "Descrição", coluna Meta);
 //                 se não achar, usa este valor. Meses antigos sem metaMes somam as metas por produto.
 const MESES = [
+  { label: 'Dezembro 2026', faturamento: 'Faturamento Dezembro26', vendedoras: 'Vendedoras Dezembro26', metaMes:4000, mes:12, ano:2026 },
   { label: 'Novembro 2026', faturamento: 'Faturamento Novembro26', vendedoras: 'Vendedoras Novembro26', metaMes:4000, mes:11, ano:2026 },
   { label: 'Outubro 2026',  faturamento: 'Faturamento Outubro26',  vendedoras: 'Vendedoras Outubro26', metaMes:4000, mes:10, ano:2026 },
   { label: 'Setembro 2026', faturamento: 'Faturamento Setembro26', mes:9, ano:2026 },
@@ -252,7 +253,7 @@ function goTo(page){
 const FERIADOS = {
   2026: ['2026-01-01','2026-02-16','2026-02-17','2026-04-03','2026-04-21',
          '2026-05-01','2026-06-04','2026-07-09','2026-08-12','2026-09-07','2026-10-12','2026-11-02',
-         '2026-11-15','2026-11-20','2026-12-25'],
+         '2026-11-15','2026-11-20','2026-12-08','2026-12-18','2026-12-24','2026-12-25',2026-12-31'],
 };
 
 function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
