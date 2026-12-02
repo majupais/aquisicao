@@ -326,6 +326,34 @@ async function fetchSheet(name, sheetId, comCabecalho){
   return JSON.parse(m[1]);
 }
 
+/* Lê uma faixa exata da aba (sem cabeçalho) */
+async function fetchRange(name, range){
+  const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(name)}&headers=0&range=${range}`;
+  const txt=await (await fetch(url)).text();
+  const m=txt.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\)/);
+  if(!m) throw new Error('Resposta inesperada');
+  return JSON.parse(m[1]).table;
+}
+
+/* A linha "Produto fat." tem texto em colunas de números. Lendo a aba inteira, o Google
+   descarta esses textos (vêm vazios). Por isso ela é lida sozinha, numa faixa de 1 linha,
+   e o resultado vem na mesma ordem de colunas da aba (A, B, C...). */
+async function fetchLinhaProduto(name, nCols){
+  const letra=n=>{let s='';while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}return s;};
+  const ultCol=letra(Math.max(nCols||1,1));
+  const colA=await fetchRange(name,'A1:A100');
+  const linhas=(colA.rows||[]).map(r=>String(r&&r.c&&r.c[0]&&r.c[0].v!=null?r.c[0].v:'').trim().toLowerCase());
+  const idx=linhas.findIndex(t=>/^produto/.test(t));
+  if(idx<0) return null;
+  // O Google pode pular linhas vazias na leitura; testa a partir da posição encontrada até achar a linha certa
+  for(let n=idx+1; n<=idx+15; n++){
+    const t=await fetchRange(name,`A${n}:${ultCol}${n}`);
+    const row=(t.rows||[]).find(r=>r&&r.c&&r.c[0]&&/^produto/i.test(String(r.c[0].v||'').trim()));
+    if(row) return row.c.map(c=>String(c&&c.v!=null?c.v:'').trim());
+  }
+  return null;
+}
+
 async function loadData(){
   document.getElementById('loading-screen').style.display='flex';
   document.getElementById('err-bar').style.display='none';
@@ -335,7 +363,13 @@ async function loadData(){
   catch(e){ erros.push('Faturamento: '+e.message); DATA.fat=[]; DATA.fat.metaMes=MES_ATUAL.metaMes||0; }
 
   if(MES_ATUAL.vendedoras){
-    try{ DATA.vend=parseVend((await fetchSheet(MES_ATUAL.vendedoras, SHEET_ID, true)).table); }
+    try{
+      const tabVend=(await fetchSheet(MES_ATUAL.vendedoras, SHEET_ID, true)).table;
+      let prodRow=null;
+      try{ prodRow=await fetchLinhaProduto(MES_ATUAL.vendedoras, (tabVend.cols||[]).length); }
+      catch(e){ console.warn('Linha "Produto fat." não lida:', e); }
+      DATA.vend=parseVend(tabVend, prodRow);
+    }
     catch(e){ erros.push('Vendedoras: '+e.message); DATA.vend=null; }
   } else {
     DATA.vend=null;
@@ -380,7 +414,7 @@ function parseFat(table){
    Uma linha com "Taxa" na coluna A traz, em cada coluna "Total <produto>", o percentual
    faturado sobre o vendido (ex: 100% Intermediador, 1% VR). Faturamento = vendido × taxa.
    Célula de taxa vazia = 100%. Colunas novas de produto entram sozinhas. */
-function parseVend(table){
+function parseVend(table, prodRow){
   const cols=(table.cols||[]).map(c=>String(c.label||'').trim());
   let rows=table.rows||[];
   // Se o gviz não reconheceu a linha 1 como cabeçalho, usa ela como cabeçalho
@@ -411,6 +445,7 @@ function parseVend(table){
   // Linha "Produto fat." → produto da tabela de faturamento/meta de cada coluna
   const rowProd=rows.find(r=>/^produto/.test(nomeA(r)));
   const prodDe=i=>{
+    if(prodRow && prodRow[i]) return prodRow[i];
     if(!rowProd) return '';
     const c=rowProd.c[i];
     return String(c&&c.v!=null?c.v:'').trim();
