@@ -219,7 +219,7 @@ const SHEET_ID  = '19Sb8OnFC4fdCvIFP0_eu7xxccS0o07_fQQRl-xSi4HM';
 //                 O dashboard tenta ler a meta da célula F3 da aba (linha "Descrição", coluna Meta);
 //                 se não achar, usa este valor. Meses antigos sem metaMes somam as metas por produto.
 const MESES = [
-  { label: 'Dezembro 2026', faturamento: 'Faturamento Dezembro26', vendedoras: 'Vendedoras Dezembro26', metaMes:4000, mes:12, ano:2026 },
+  { label: 'Dezembro 2026', faturamento: 'Faturamento Dezembro26', vendedoras: 'Vendedoras Dezembro26', metaMes:3000, mes:12, ano:2026 },
   { label: 'Novembro 2026', faturamento: 'Faturamento Novembro26', vendedoras: 'Vendedoras Novembro26', metaMes:4000, mes:11, ano:2026 },
   { label: 'Outubro 2026',  faturamento: 'Faturamento Outubro26',  vendedoras: 'Vendedoras Outubro26', metaMes:4000, mes:10, ano:2026 },
   { label: 'Setembro 2026', faturamento: 'Faturamento Setembro26', mes:9, ano:2026 },
@@ -436,7 +436,7 @@ function parseVend(table){
 }
 
 /* ── DEMO ── */
-function demoFat(){const d=[{nome:'Intermediador',acum:887.10,vendido:887.10},{nome:'VR Benefícios',acum:764.04,vendido:76403.56},{nome:'Todos de Benefícios',acum:441.53,vendido:44152.96}];d.metaMes=4000;return d;}
+function demoFat(){const d=[{nome:'Intermediador',acum:887.10,vendido:887.10},{nome:'VR Benefícios',acum:764.04,vendido:76403.56},{nome:'Todos de Benefícios',acum:441.53,vendido:44152.96}];d.metaMes=3000;return d;}
 
 
 function avatarHtml(v,sz){
